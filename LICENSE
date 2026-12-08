@@ -1,3 +1,4 @@
+
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -199,3 +200,9 @@
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+   LICENSED MINIDB COMPONENTS
+   
+   Amiga MiniDB consists of original version 2.4, copyright Hans Harder 
+   under his own permissive license.
+   For details, see MiniDB/licenses/minidb.LICENSE

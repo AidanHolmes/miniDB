@@ -1,0 +1,58 @@
+Short: MiniDB database library
+Kurz: MiniDB database library
+Uploader: amiga@aidanholmes.co.uk (Aidan Holmes)
+Author: amiga@aidanholmes.co.uk (Aidan Holmes)
+Type: util/libs
+Version: 1.0
+Requires: 
+Architecture: m68k-amigaos >= v36
+Distribution: Aminet
+
+About
+-----
+MiniDB database library and tools create and manage a text base data store
+with Btree indexes for fast data searching.
+A command line tool and minidb.library are provided in this package.
+ 
+Development files are also included to link to the minidb.library. 
+
+Library Install
+---------------
+Copy minidb.library to LIBS:
+MDB tool can be installed anywhere.
+
+Versions
+--------
+1.0 - 07 Dec 2026: First released version.
+
+
+IMPORTANT NOTE:
+---------------
+Testing has been conducted to the point of reasonable reliability with 
+applications created by the author. 
+Data stored on disk is subject to application errors, disk failures and 
+corruption if power is lost or media malfunctions. 
+All functionality provided by this library should not be used where accuracy, safety
+and data protection are important.
+
+Legal Information
+-----------------
+Code is based on original work by Hans Harder (c) 2010 (see LICENSE).
+MiniDB data library and changes are Copyright (c) 2026 Aidan Holmes
+
+Redistribution and use of the binaries are permitted as long as the 
+file names are retained, binaries are unmodifed 
+and the above copyright notice is reproduced.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+CONTRIBUTORS ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, 
+INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY 
+AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. 
+IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.

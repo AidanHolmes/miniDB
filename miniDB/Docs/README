@@ -1,0 +1,235 @@
+# 2026 Amiga MiniDB
+-------------------
+miniDB library for Amiga OS. 
+This is a text format database which provides ease of use (can inspect with text editor).
+It's not intended to be a performance database, but instead very simple to use with applications and 
+lightweight enough for the Amiga OS 3 to be practical. 
+
+The code is based on example code which is no longer easily accessible from original links in the
+original README (below section). 
+The Wayback machine has them cached for reference:
+https://web.archive.org/web/20051231180612/http://www.oopweb.com/Algorithms/Documents/Sman/VolumeFrames.html
+https://web.archive.org/web/20020815140533/http://epaperpress.com/sortsearch/txt/btr.txt
+
+This library is derived from the miniDB implementation https://github.com/markc-attic/miniDB.
+The original files were not very mature (and still has some questionable error handling and memory checks). 
+This update changes many of the uncontrolled memory allocations and builds the code into a reusable library.
+
+The code builds into a meshcore.lib for static linking and a meshcore.library.
+## ISBT version 2.1
+File format is updated to incorporate unique index identifers. This allows non-unique indexes which will not 
+error when duplicate keys are used.
+Creating a new database updates the index identifier. 
+_idx:n where n is a column number for the index will create non-unique indexes
+_udx:n where n is a column number, will create unique indexes
+
+Note that the combined index format of _idx:n:n never worked and hasn't been implemented in this code. Only one
+index column can be declared.
+
+## MDB
+MDB has been tested with updated changes. This tool is ideal to manage existing databases, but note that
+the code doesn't not yet call the minidb.library and instead uses its own direct file access. This can
+create issues with concurrency, file locking and IO issues if another process is also using the data file.
+
+## minidb.library
+Multiple applications can use the minidb.library to access databases held on disk. The library enables
+concurrent access to the databases by incoporating critical sections to manage read/writes.
+Copy minidb.library to LIBS: to install for all applications. 
+The library can be unloaded once all apps close the library and 'avail flush' is run from the Amiga Shell.
+
+## Cursor type searches
+The original minidb worked on a single process model and therefore cached data for just one process allowing next and 
+previous row returns possible. 
+Changes made for the Amiga library extended this to cursor set and cursor next and previous. This essentially requires
+the caller to provide the last result key and record number to proceed forward or backward through the index record.
+
+## Unique checks on add/update
+Unique index code checks were overhauled in the code to ensure errors were captured before records created in the DB. 
+Previous implementation would leave a record in the DB and fail in the index. The new code checks first for unique clashes
+and fails before adding anything.
+
+## Index sizes
+Index code updated to support much longer indexes. This increases memory use by the size of the index and is more
+dynamic than before. 
+Due to default sector size being 1024 keys can be up to 160 characters long. Any longer and the database will not 
+be created. 
+
+
+# Original 2012 README
+----------------------
+The following is unchanged from the original README. The Amiga build for XML, JSON and filter 
+applications are not supported, although original files can still be found in this archive.
+
+The original was created with a small fast isam/btree library for record keybased access.
+
+Features:
+- small footprint (less than 26 Kb)
+- multiple indexes on a datafile (max 10)
+- autoincrement keys
+- datafile is ascii based
+- cmdline interface for usage in scripts
+- database logging
+
+For more information about btrees :
+Book : Sorting and Searching Algorithms by Thomas Niemann, Portland, Oregon  epaperpress.com
+* Website: http://www.oopweb.com/Algorithms/Documents/Sman/VolumeFrames.html
+
+The isam datafile is an ascii based file, so that it still can be parsed
+using standard utilities (like grep, awk, ..). 
+All valid records in the datafile start with the letter R, so to
+extract all the records : grep "^R" demo.dat
+
+# Library usage
+The library is a shared instance in memory for all connected clients. 
+Function calls are protected by a semaphore to allow concurrent calls whilst avoiding trashing data and states for other connected clients.
+
+Return callback states
+'f' = field headers
+'i' = unstructured information
+'a' = added record
+'r' = returned data record
+'u' = updated record
+
+# Command line tool
+-------------------------------------------------------------------------
+There is a simple cmdline interface called 'mdb' which you can use 
+standalone or as client/server program to access the data.
+
+mdb syntax:
+
+Syntax: mdb [-b<idstring>] [-r<norows>] [-k<keyno>] [-h <host>] [-p <port>]
+                           <tablename> <cmd> [<key> [<data>]]
+ Options:  -b  assign a stringid for recognising empty fields
+               used when updating a record
+           -f  show field names before data
+           -k  select key
+           -r  retrieve .. number of rows
+           -u  used fields
+
+       cmd = f,l   (first,last)
+             p,e,n (previous, equal, next)
+             a,u,d (add, update, delete)
+	     s     (search)
+	     r     (retrieve record 1..n)
+	     B,C,D (reBuild, create or drop index)
+	     L     (database logging on/off)
+
+mDB always wants to have a : filename & cmd
+
+Examples: 
+
+New file creation:
+   Ex. mdb customer c 'custid:n6|seak:c8|name:a30|place:a30|_idx:1|_idx:2:1|' 
+
+   Will create a new isamfile called customer with 2 indexes.
+   each field is seperated by '|' and each field specifies a type and length
+   so: custid:n6  =  numeric, length 6 
+       seak:c8    =  ascii,   length 8
+       name:a30   =  ascii,   length 30
+   types:  a - ascii field
+	   c - ascii field, in keys it is uppercased and stripped from spaces
+               ex. 'John Doe' will be used in an index as 'JOHNDOE' but
+                   in the data it will still be 'John Doe' 
+           n - numeric field
+	   i - numeric field, when 0 it is given an autoincrement value
+	   f - float field (syntax f8.2)
+
+   All data is saved as ascii in the isam file with '|' as a seperator.
+
+
+Adding data:
+   Ex. mdb customer a '1201|doe|John Doe|New York|' 
+       1|1201|doe|John Doe|New York|
+
+   Adds a new record to file customer and its indexes.
+   fieldvalues seperated by '|', autoincrement fields can be 0
+   Will output the added record to standard out with its recordnumber prefixed
+   and with the generated autoincement values.
+
+   mdb -u'place|name|custid|seak' customer a '1201' 'London|John Doe|1201|doe'
+
+   The -u flag maps the record fields from the last parameter (record values)
+
+Retrieving:
+   Ex. mdb          customer e '1201'  retrieve exact matching key '1201'
+       mdb          customer n '1201'  retrieve the next key
+       mdb          customer p '1201'  retrieve the previous key
+       mdb          customer f         retrieve the first record using index 1
+       mdb -k2      customer l 	       retrieve the last  record using index 2
+       mdb -k2 -r10 customer s 'do'    search on index 2 as >= 'do' and 
+				       retrieve 10 rows 
+       mdb -r-10    customer s 'do'    same, but does the previous records
+
+Updating:
+   ex. mdb -b'#' customer u '1201' '#|#|London|' 
+
+   Will retrieve indexkey '1201' (index 1) and update its field contents, i
+   leaving the '#' fields to the original values.
+   Note: Will update only 1 record.
+
+      mdb -b'#' -u'place|name' customer u '1201' 'London|Doe'
+
+   The -u flag will specify the last parameter and internally it will be build
+   like: '#|#|Doe|London|' 
+
+Deleting:
+   Ex. mdb customer d '1201' 
+
+   Will delete the record with indexkey '1201' (index 1) .
+
+
+Building, adding and deleting indexes:
+   Ex. mdb -k2 customer D  		Delete index 2
+       mdb -k2 customer C '2:1' 	Add index 2 with field 2 and 1 (seak/id)
+       mdb -k2 customer B 		Rebuilds index 2
+       mdb -k0 customer B 		Rebuilds all indexes
+
+Enable/disable logging:
+   Ex. mdb customer L on		Enable file logging
+   Ex. mdb customer L off		Disable file logging
+
+
+   With filelogging all inserts,updates and deletes are logged into a 
+   seperate logfile. With this logfile changes can be traced and for
+   instance an incremental backup can be made or changes can be reversed.
+   When updates are logged the old and new record values are being logged.
+
+Information:
+   Ex. mdb customer i			gives some mdb information 
+
+
+Extra programs:
+
+mdbfilter - will filter the output of mdb
+            ex. mdb -f -r10 demo s data|mdbfilter -f "name|id|"
+
+mdb2xml   - output from mdb will be outputted as xml
+            ex. mdb -f -r10 demo s data|mdbxml -p "tbl_"
+
+mdb2json  - output from mdb will be outputted as JSON
+            ex. mdb -f -r2 demo s '12344'|mdb2json -p "tbl_" -r
+
+JSON output example:
+
+{ "tbl_Result": [
+     { 
+	 "tbl_recno": 11344,
+	 "tbl_id": 12344,
+	 "tbl_seak": "infirm",
+	 "tbl_name": "infirm",
+	 "tbl_street": "street 12344",
+	 "tbl_postal": "ZIP 1234",
+	 "tbl_place": "nfirm"
+     },{ 
+	 "tbl_recno": 11345,
+	 "tbl_id": 12345,
+	 "tbl_seak": "affirmed",
+	 "tbl_name": "affirmed",
+	 "tbl_street": "street 12345",
+	 "tbl_postal": "ZIP 1234",
+	 "tbl_place": "ffirmed"
+     }
+     ],
+  "tbl_NoRows": 2 
+}
+

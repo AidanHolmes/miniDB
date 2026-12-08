@@ -1,0 +1,24 @@
+==id $Id: minidb_lib.sfd,v 1.0 2026/12/07 aidan Exp $
+==base _MiniDBBase
+==include <exec/types.h>
+==include <minidb/libtypes.h>
+==copyright Copyright (C) 2026 Aidan Holmes
+==bias 30
+==public
+int MDBOpenDB(char* dbname)(a0)
+int MDBCloseDB(char* dbname)(a0)
+BOOL MDBSetCallback(mdbfnCallback *fn, void* ctx)(a0/a1)
+LONG MDBGetRecordSize(char* dbname)(a0)
+int MDBCreate(char* dbname, char *data)(a0/a1)
+int MDBAdd(char *dbname, char *data)(a0/a1)
+int MDBUpdate(char *dbname, int idx, char *key, char *blank, char *data)(a0/d0/a1/a2/a3)
+int MDBDelete(char *dbname, int idx, char *key)(a0/d0/a1)
+int MDBFind(char *dbname, int idx, char *key)(a0/d0/a1)
+int MDBSearch(char *dbname, int idx, char *key, int rows)(a0/d0/a1/d1)
+int MDBGetRecord(char *dbname, ULONG id)(a0/d0)
+int MDBNext(char *dbname, int idx, char *key, ULONG recordID, int rows)(a0/d0/a1/d1/d2)
+int MDBPrev(char *dbname, int idx, char *key, ULONG recordID, int rows)(a0/d0/a1/d1/d2)
+ULONG MDBCurrAutoInc(char *dbname)(a0)
+int MDBCreateDB(char *dbname, char *spec)(a0/a1)
+ULONG MDBGetMemUse(char *dbname)(a0)
+==end

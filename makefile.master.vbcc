@@ -1,0 +1,82 @@
+ # Product:     Amiga MiniDB library
+ # File:        makefile.master.vbcc
+ # Description: minidb package makefile template for VBCC compiler  
+ #              Release and Debug builds. The is used to generate the actual
+ #              build makefile.
+ # Changes:     Initial version
+ #
+ # Copyright 2026 Aidan Holmes
+ #
+ # Licensed under the Apache License, Version 2.0 (the "License");
+ # you may not use this file except in compliance with the License.
+ # You may obtain a copy of the License at
+ #
+ #     http://www.apache.org/licenses/LICENSE-2.0
+ #
+ # Unless required by applicable law or agreed to in writing, software
+ # distributed under the License is distributed on an "AS IS" BASIS,
+ # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+ 
+LIBDEVMAJOR = 1
+LIBDEVMINOR = 0
+LIBDEVDATE = "07.12.2026"
+
+VCROOTBIN = $(VBCC)/bin
+CC = $(VCROOTBIN)/vc
+VASM = $(VCROOTBIN)/vasmm68k_mot
+SCOPTS = +aos68k -lamiga -lmsoft
+DEFSTD = -DMDB_USE_AMIGAIO -DAS_LIBRARY -DLIBDEVMAJOR=$(LIBDEVMAJOR) -DLIBDEVMINOR=$(LIBDEVMINOR) -DLIBDEVDATE=$(LIBDEVDATE) -DLIBDEVNAME=$(LIBDEVNAME)
+CFLAGS = $(SCOPTS) $(DEFSTD) -I$(VBCC)/targets/m68k-amigaos/include -static -v -rmcfg-amiga-softfloat
+
+SRC = ../Src
+BIN = Bin
+OBJ = Objs
+DEVICENAME = minidb
+LIBNAME = $(DEVICENAME).lib
+LIBDEVNAME = $(DEVICENAME).library
+AMINETNAME = miniDB
+
+OBJS= $(OBJ)/mdb_lib.o $(OBJ)/bt.o $(OBJ)/mdb_func.o
+LIBOBJS = $(OBJ)/libdev.o $(OBJ)/minidblib.o
+APPOBJS = $(OBJ)/mdb.o $(OBJ)/mdbfilter.o $(OBJ)/mdb2xml.o $(OBJ)/mdb2json.o
+ALLOBJS = $(OBJS) $(LIBOBJS) $(APPOBJS)
+
+.PHONY: all dirs clean lib
+
+all: dirs $(BIN)/$(LIBNAME) $(BIN)/$(LIBDEVNAME) $(BIN)/mdb
+
+dirs:
+	mkdir -p $(BIN)
+	mkdir -p $(OBJ)
+
+clean:
+	rm -f $(OBJ)/*.o $(OBJ)/*.asm $(BIN)/*.lnk $(BIN)/*.info $(BIN)/*.map $(BIN)/*.gst $(BIN)/$(LIBNAME) $(BIN)/$(LIBDEVNAME) $(BIN)/mdb $(BIN)/mdbfilter $(BIN)/mdb2xml $(BIN)/mdb2json
+
+lib: $(BIN)/$(LIBDEVNAME) $(BIN)/mdb
+	cp $(BIN)/$(LIBDEVNAME) ../$(AMINETNAME)/$(LIBDEVNAME)
+	cp $(BIN)/mdb ../$(AMINETNAME)/mdb
+	mkdir -p ../$(AMINETNAME)/Include/$(DEVICENAME)/
+	cp $(SRC)/libtypes.h ../$(AMINETNAME)/Include/$(DEVICENAME)/
+	
+$(BIN)/$(LIBDEVNAME): $(BIN)/$(LIBNAME) $(LIBOBJS)
+	$(CC) $(CFLAGS) -o $@ $(LIBOBJS) -L$(BIN) -l$(DEVICENAME)
+	
+$(BIN)/mdb: $(BIN)/$(LIBNAME) $(OBJ)/mdb.o
+	$(CC) $(CFLAGS) -o $@ $(OBJ)/mdb.o -L$(BIN) -l$(DEVICENAME)
+	
+$(BIN)/mdbfilter: $(BIN)/$(LIBNAME) $(OBJ)/mdbfilter.o
+	$(CC) $(CFLAGS) -o $@ $(OBJ)/mdbfilter.o -L$(BIN) -l$(DEVICENAME)
+	
+$(BIN)/mdb2xml: $(BIN)/$(LIBNAME) $(OBJ)/mdb2xml.o
+	$(CC) $(CFLAGS) -o $@ $(OBJ)/mdb2xml.o -L$(BIN) -l$(DEVICENAME)
+	
+$(BIN)/mdb2json: $(BIN)/$(LIBNAME) $(OBJ)/mdb2json.o
+	$(CC) $(CFLAGS) -o $@ $(OBJ)/mdb2json.o -L$(BIN) -l$(DEVICENAME)
+	
+$(BIN)/$(LIBNAME): $(OBJS)
+	cat $(OBJS) > $(BIN)/$(LIBNAME)
+
+$(ALLOBJS): $(OBJ)/%.o: $(SRC)/%.c
+	$(CC) $(CFLAGS) -c $^ -o $@
