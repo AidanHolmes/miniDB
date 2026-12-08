@@ -133,7 +133,7 @@ int main()
 
 static const char library_name[] = STR(LIBDEVNAME);
 static const char version_string[] =
-  STR(LIBDEVNAME) " " STR(LIBDEVMAJOR) "." STR(LIBDEVMINOR) " (" STR(LIBDEVDATE) ")\n";
+  "$VER: " STR(LIBDEVNAME) " " STR(LIBDEVMAJOR) "." STR(LIBDEVMINOR) " (" STR(LIBDEVDATE) ")";
 
 static const struct Resident rom_tag =
 {
