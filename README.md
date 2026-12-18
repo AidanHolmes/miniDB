@@ -23,6 +23,7 @@ Updates the database file to show
 
 ## Versions
 1.0 - (Dec 2026) Initial version
+1.1 - (Dec 2026) fix: incremental index not saved on unclean shutdown - now saved after every add
 
 ## Shared library
 The shared minidb.library should be installed into the **LIBS:** directory.

@@ -3,7 +3,7 @@ Kurz: MiniDB database library
 Uploader: amiga@aidanholmes.co.uk (Aidan Holmes)
 Author: amiga@aidanholmes.co.uk (Aidan Holmes)
 Type: util/libs
-Version: 1.0
+Version: 1.1
 Requires: 
 Architecture: m68k-amigaos >= v36
 Distribution: Aminet
@@ -24,6 +24,8 @@ MDB tool can be installed anywhere.
 Versions
 --------
 1.0 - 07 Dec 2026: First released version.
+1.1 - 16 Dec 2026: fix to save auto increment on every add instead of just 
+                   after clean shutdown (rare on Amiga)
 
 
 IMPORTANT NOTE:

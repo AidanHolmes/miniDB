@@ -48,6 +48,8 @@
  *              code complete.
  *              Debugging console feature to monitor errors in Amiga Workbench
  *              Dropped support for network server
+ *              v1.1 mDB_add now writes the header back to db file (doesn't 
+ *              depend on the db being closed properly)
  *
  * Copyright 2026 Aidan Holmes
  *
@@ -1157,6 +1159,10 @@ int  mDB_add(miniDB* m,char *fn,char *data,char *dst)
 	}
 	if (existingrec == 0){
 		ret=mDBi_addrec(mDB,data,dst);
+		if (ret != MDB_RETURN_OK){
+			D(bug(m->doslib, m->fdbg, "mDB_add: warning mDBi_addrec not ok - %d\n", ret));
+		}
+		mDBi_writehdr(mDB); // update last unique key entry
 	}else{
 		ret = MDB_RETURN_DUP; // it's still ok if record exists. User to check response
 	}

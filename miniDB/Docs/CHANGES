@@ -1,3 +1,6 @@
+Amiga OS 3 version 1.1 2026/12/16
+Minor change to save auto increment index after every db record add
+
 Amiga OS 3 version 1.0 2026/12/06
 Written by Aidan Holmes on top of orignal work by Hans Harder
 Change to incorporate Amiga DOS library calls and improve memory handling.
