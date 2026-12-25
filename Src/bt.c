@@ -66,6 +66,8 @@
  * File:		bt.c
  * Description: b-tree module for minidb ISAM library
  * Changes:		V1.0 Amiga I/O changes with additional debugging 
+ *              V1.2 Fix: a delete and insert fails if only 1 entry. Insert 
+ *                        sees old value and thinks it is a duplicate.
  *
  * Copyright 2026 Aidan Holmes
  *
@@ -278,10 +280,8 @@ static int search(
 	 * input:
 	 *	 p						pointer to node
 	 *	 key					key to find
-	 *	 recno					record address
-	 *	 mode					MODE_MATCH = recno must be the same
 	 * output:
-	 *	 k						pointer to btKey info
+	 *	 mkey					pointer to btKey info
 	 * returns:
 	 *	 CC_EQ					key = mkey
 	 *	 CC_LT					key < mkey
@@ -292,6 +292,7 @@ static int search(
 	int lb;						/* lower-bound of binary search */
 	int ub;						/* upper-bound of binary search */
 
+	*mkey = fkey(buf); // initialise mkey to something v1.2 change
 	lb = 0; 
 	ub = ct(buf) - 1;
 	while (lb <= ub){
@@ -828,27 +829,28 @@ int btInsertKey(btFP *h, void *key, eAdrType rec)
 	while (1) {
 		if (leaf(buf)) {
 			/* in leaf, and there' room guaranteed */
-
-			/* set mkey to point to insertion point */
-			switch (search(h, buf, key, &mkey)) {
-			case CC_LT:	 /* key < mkey */
-				if (h->unique){
-					if (memcmp(key,mkey,h->keySize) == CC_EQ)
-						return bErrDupKeys;
-				}				
-				break;
-			case CC_EQ:	 /* key = mkey */
-				if (h->unique) return bErrDupKeys;
-				break;
-			case CC_GT:	 /* key > mkey */
-				if (h->unique){
-					if (memcmp(key,mkey,h->keySize) == CC_EQ)
-						return bErrDupKeys;
+			mkey = fkey(buf); // initialise mkey to something (v1.2 change)
+			if (ct(buf) > 0){ // only search if entries exist (v1.2 change)
+				/* set mkey to point to insertion point */
+				switch (search(h, buf, key, &mkey)) {
+				case CC_LT:	 /* key < mkey */
+					if (h->unique){
+						if (memcmp(key,mkey,h->keySize) == CC_EQ)
+							return bErrDupKeys;
+					}	
+					break;
+				case CC_EQ:	 /* key = mkey */
+					if (h->unique) return bErrDupKeys;
+					break;
+				case CC_GT:	 /* key > mkey */
+					if (h->unique){
+						if (memcmp(key,mkey,h->keySize) == CC_EQ)
+							return bErrDupKeys;
+					}
+					mkey += ks(1);
+					break;
 				}
-				mkey += ks(1);
-				break;
 			}
-
 			/* shift items GE key to right */
 			keyOff = mkey - fkey(buf);
 			len = ks(ct(buf)) - keyOff;
@@ -969,13 +971,18 @@ int btDeleteKey(btFP *h, void *key, eAdrType rec) {
 		if (leaf(buf)) {
 
 			/* set mkey to point to deletion point */
-			if (search(h, buf, key, &mkey) != 0)
+			if (search(h, buf, key, &mkey) != 0){
 				return bErrKeyNotFound;
+			}
 
 			/* shift items GT key to left */
 			keyOff = mkey - fkey(buf);
 			len = ks(ct(buf)-1) - keyOff;
-			if (len) memmove(mkey, mkey + ks(1), len);
+			if (len){
+				memmove(mkey, mkey + ks(1), len);
+			}else{ // erase what was in mkey if last entry (v1.2 change)
+				memset(mkey,0,ks(1));
+			}
 			ct(buf)--;
 			if ((rc = writeDisk(buf)) != 0){
 				D(bug(h->doslib, h->fdbg, "btDeleteKey: writeDisk error %d\n", rc));

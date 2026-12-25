@@ -1,3 +1,9 @@
+Amiga OS 3 version 1.2 2026/12/25
+Fix when first entry is deleted and inserted causing the insert to think
+there was a duplicate in the index (also impacting update). 
+Delete now clears the memory and insert doesn't search for records if
+ct is zero. 
+
 Amiga OS 3 version 1.1 2026/12/16
 Minor change to save auto increment index after every db record add
 

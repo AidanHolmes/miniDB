@@ -45,6 +45,7 @@ mdb
 mdbfilter
 mdb2xml
 mdb2json
+updlibs.sh
 
 # Debug files
 *.dSYM/

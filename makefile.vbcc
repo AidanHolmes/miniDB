@@ -19,8 +19,8 @@
 
 # Version - these values are mastered here and overwrite the generated values in makefiles for Debug and Release
 LIBDEVMAJOR = 1
-LIBDEVMINOR = 1
-LIBDEVDATE = \"16.12.2026\"
+LIBDEVMINOR = 2
+LIBDEVDATE = \"25.12.2026\"
 DEVICENAME = minidb
 AMINETNAME = miniDB
 
